@@ -1,0 +1,17 @@
+{
+  "name": "RentEase",
+  "short_name": "RentEase",
+  "description": "Professional rental management for tracking tenants and rent collections.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#F3F4F6",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
