@@ -802,6 +802,78 @@ textarea { resize: vertical; }
     bottom: 16px; right: 16px; left: 16px;
     max-width: none;
   }
+
+  /* --- Mobile App UI Overhaul --- */
+  
+  /* 1. Transform Tables to Stacked Cards */
+  .tbl-wrap { background: transparent; box-shadow: none; padding: 0; border: none; }
+  .data-table thead { display: none; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table tr { 
+    margin-bottom: 16px; 
+    border: 1px solid var(--border); 
+    border-radius: var(--r-lg); 
+    background: var(--surface); 
+    padding: 16px; 
+    box-shadow: var(--s-md); 
+  }
+  .data-table td { 
+    padding: 8px 0; 
+    border: none !important; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    text-align: right;
+    gap: 12px;
+  }
+  .data-table td::before { 
+    font-weight: 600; 
+    color: var(--sub); 
+    font-size: 0.8rem; 
+    text-align: left;
+  }
+  
+  /* Tenants Table Labels */
+  #tenantsTable td:nth-child(1)::before { content: "Tenant Name"; }
+  #tenantsTable td:nth-child(2)::before { content: "Room"; }
+  #tenantsTable td:nth-child(3)::before { content: "Type"; }
+  #tenantsTable td:nth-child(4)::before { content: "Monthly Rent"; }
+  #tenantsTable td:nth-child(5)::before { content: "Advance Remaining"; }
+  #tenantsTable td:nth-child(6)::before { content: "Move-in"; }
+  #tenantsTable td:nth-child(7)::before { content: "Tenure"; }
+  #tenantsTable td:nth-child(8)::before { content: "Status"; }
+  #tenantsTable td:nth-child(9)::before { content: "Actions"; }
+  #tenantsTable td:nth-child(9) { justify-content: flex-end; gap: 8px; margin-top: 12px; border-top: 1px dashed var(--border) !important; padding-top: 16px; }
+  #tenantsTable td:nth-child(9)::before { display: none; }
+
+  /* History Table Labels */
+  #historyTable td:nth-child(1)::before { content: "Date Paid"; }
+  #historyTable td:nth-child(2)::before { content: "Room"; }
+  #historyTable td:nth-child(3)::before { content: "Tenant"; }
+  #historyTable td:nth-child(4)::before { content: "For Month"; }
+  #historyTable td:nth-child(5)::before { content: "Amount"; }
+  #historyTable td:nth-child(6)::before { content: "Days Late"; }
+  #historyTable td:nth-child(7)::before { content: "Advance Used"; }
+  #historyTable td:nth-child(8)::before { content: "Advance Remaining"; }
+  #historyTable td:nth-child(9)::before { content: "Notes"; }
+
+  /* Hike Table Labels */
+  #hikeTable td:nth-child(1)::before { content: "Date"; }
+  #hikeTable td:nth-child(2)::before { content: "Room"; }
+  #hikeTable td:nth-child(3)::before { content: "Tenant"; }
+  #hikeTable td:nth-child(4)::before { content: "Old Rent"; }
+  #hikeTable td:nth-child(5)::before { content: "New Rent"; }
+  #hikeTable td:nth-child(6)::before { content: "Increase"; }
+  #hikeTable td:nth-child(7)::before { content: "Reason"; }
+
+  /* 2. Overhaul Payment Layout & Forms */
+  .payment-layout { display: flex; flex-direction: column; gap: 20px; }
+  #payRightCol { display: flex; flex-direction: column; gap: 20px; }
+  .form-grid { display: flex; flex-direction: column; gap: 16px; }
+  
+  /* 3. Settings & Modals touch sizing */
+  .settings-grid { display: flex; flex-direction: column; gap: 16px; }
+  input, select, .btn { min-height: 44px; }
 }
 @media print {
   .sidebar, .mobile-header, .filter-bar .btn, .form-actions { display: none; }

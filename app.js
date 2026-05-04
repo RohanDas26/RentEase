@@ -452,8 +452,8 @@ function renderDashboard() {
 
   // Room cards
   document.getElementById('roomsGrid').innerHTML = ROOM_CONFIG.map(room => {
-    const t = getTenantByRoom(room.id);
-    if (!t) {
+    const tenant = getTenantByRoom(room.id);
+    if (!tenant) {
       return `<div class="room-card">
         <div class="room-strip vacant"></div>
         <div class="room-body">
@@ -469,13 +469,13 @@ function renderDashboard() {
         </div>
       </div>`;
     }
-    const status   = getPayStatus(t);
-    const advMo    = (t.advance / t.rent).toFixed(2);
-    const advPct   = Math.min(100, t.advancePaid > 0 ? (t.advance / t.advancePaid) * 100 : 0).toFixed(0);
-    const advSt    = getAdvStatus(t);
+    const status   = getPayStatus(tenant);
+    const advMo    = (tenant.advance / tenant.rent).toFixed(2);
+    const advPct   = Math.min(100, tenant.advancePaid > 0 ? (tenant.advance / tenant.advancePaid) * 100 : 0).toFixed(0);
+    const advSt    = getAdvStatus(tenant);
     const barCls   = advSt === 'safe' ? 'ok' : advSt === 'warning' ? 'warn' : 'low';
-    const lastPay  = getTenantPayments(t.id)[0];
-    const hikeInfo = getHikeStatus(t);
+    const lastPay  = getTenantPayments(tenant.id)[0];
+    const hikeInfo = getHikeStatus(tenant);
 
     return `<div class="room-card">
       <div class="room-strip ${status}"></div>
@@ -484,12 +484,12 @@ function renderDashboard() {
           <div><div class="room-id">${room.label}</div><div class="room-floor">${room.floor}</div></div>
           <span class="type-pill">${room.type}</span>
         </div>
-        <div class="room-tenant">${t.name}</div>
-        <div class="room-meta">${fmtRs(t.rent)} / month &bull; Since ${fmtDate(t.moveIn)} &bull; ${getTenure(t.moveIn)}</div>
+        <div class="room-tenant">${tenant.name}</div>
+        <div class="room-meta">${fmtRs(tenant.rent)} / month &bull; Since ${fmtDate(tenant.moveIn)} &bull; ${getTenure(tenant.moveIn)}</div>
         <div class="room-sep"></div>
         <div class="adv-header">
           <span class="adv-label">${t('room.advRemaining')}</span>
-          <span class="adv-value">${fmtRs(t.advance)} &bull; ${advMo} mo.</span>
+          <span class="adv-value">${fmtRs(tenant.advance)} &bull; ${advMo} mo.</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill ${barCls}" style="width:${advPct}%"></div>
@@ -500,7 +500,7 @@ function renderDashboard() {
           <div class="room-actions">
             <span class="pay-note">Last: ${lastPay ? fmtDate(lastPay.date) : 'Never'}</span>
             <button class="link-btn" onclick="navigate('payments');setPayRoom('${room.id}')">Pay</button>
-            <button class="link-btn" onclick="openProfile('${t.id}')">View</button>
+            <button class="link-btn" onclick="openProfile('${tenant.id}')">View</button>
           </div>
         </div>
       </div>
@@ -509,22 +509,22 @@ function renderDashboard() {
 
   // Alerts + Hike alerts
   const alerts = [];
-  state.tenants.forEach(t => {
-    const advMo  = t.advance / t.rent;
-    const status = getPayStatus(t);
-    if (t.advance <= 0)
-      alerts.push({ type:'crit', msg:`<strong>${t.name} (Room ${t.room})</strong> — Advance fully exhausted. Collect new advance immediately.` });
+  state.tenants.forEach(tenant => {
+    const advMo  = tenant.advance / tenant.rent;
+    const status = getPayStatus(tenant);
+    if (tenant.advance <= 0)
+      alerts.push({ type:'crit', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Advance fully exhausted. Collect new advance immediately.` });
     else if (advMo < 0.5)
-      alerts.push({ type:'crit', msg:`<strong>${t.name} (Room ${t.room})</strong> — Advance critically low: ${fmtRs(t.advance)} (${advMo.toFixed(2)} months).` });
+      alerts.push({ type:'crit', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Advance critically low: ${fmtRs(tenant.advance)} (${advMo.toFixed(2)} months).` });
     else if (advMo < 1)
-      alerts.push({ type:'warn', msg:`<strong>${t.name} (Room ${t.room})</strong> — Advance below 1 month: ${fmtRs(t.advance)}.` });
+      alerts.push({ type:'warn', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Advance below 1 month: ${fmtRs(tenant.advance)}.` });
     if (status === 'overdue')
-      alerts.push({ type:'crit', msg:`<strong>${t.name} (Room ${t.room})</strong> — Rent is overdue for this month.` });
+      alerts.push({ type:'crit', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Rent is overdue for this month.` });
     else if (status === 'late')
-      alerts.push({ type:'warn', msg:`<strong>${t.name} (Room ${t.room})</strong> — Rent not yet received for this month.` });
-    const hikeInfo = getHikeStatus(t);
+      alerts.push({ type:'warn', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Rent not yet received for this month.` });
+    const hikeInfo = getHikeStatus(tenant);
     if (hikeInfo.isDue)
-      alerts.push({ type:'hike', msg:`<strong>${t.name} (Room ${t.room})</strong> — Rent increase review is due. Suggested: ${fmtRs(hikeInfo.suggested)} (+${hikeInfo.hikePct}%).`, tenantId: t.id });
+      alerts.push({ type:'hike', msg:`<strong>${tenant.name} (Room ${tenant.room})</strong> — Rent increase review is due. Suggested: ${fmtRs(hikeInfo.suggested)} (+${hikeInfo.hikePct}%).`, tenantId: tenant.id });
   });
 
   const alertsArea = document.getElementById('alertsArea');
@@ -549,25 +549,25 @@ function renderTenants() {
     return;
   }
 
-  tbody.innerHTML = state.tenants.map(t => {
-    const rc     = getRoomConfig(t.room);
-    const status = getPayStatus(t);
-    const advMo  = (t.advance / t.rent).toFixed(2);
-    const advPct = Math.min(100, t.advancePaid > 0 ? (t.advance / t.advancePaid)*100 : 0).toFixed(0);
-    const advSt  = getAdvStatus(t);
-    const tenure = getTenure(t.moveIn);
-    const hikeInfo = getHikeStatus(t);
+  tbody.innerHTML = state.tenants.map(tenant => {
+    const rc     = getRoomConfig(tenant.room);
+    const status = getPayStatus(tenant);
+    const advMo  = (tenant.advance / tenant.rent).toFixed(2);
+    const advPct = Math.min(100, tenant.advancePaid > 0 ? (tenant.advance / tenant.advancePaid)*100 : 0).toFixed(0);
+    const advSt  = getAdvStatus(tenant);
+    const tenure = getTenure(tenant.moveIn);
+    const hikeInfo = getHikeStatus(tenant);
 
     return `<tr>
-      <td class="pc">${t.name}</td>
-      <td>${rc ? rc.label + ' – ' + rc.floor : 'Room ' + t.room}</td>
+      <td class="pc">${tenant.name}</td>
+      <td>${rc ? rc.label + ' – ' + rc.floor : 'Room ' + tenant.room}</td>
       <td>${rc ? rc.type : '—'}</td>
-      <td style="font-weight:600">${fmtRs(t.rent)}</td>
+      <td style="font-weight:600">${fmtRs(tenant.rent)}</td>
       <td>
-        ${fmtRs(t.advance)} (${advMo} mo.)
+        ${fmtRs(tenant.advance)} (${advMo} mo.)
         <div class="mini-bar-track"><div class="mini-bar-fill ${advSt}" style="width:${advPct}%"></div></div>
       </td>
-      <td>${fmtDate(t.moveIn)}</td>
+      <td>${fmtDate(tenant.moveIn)}</td>
       <td>${tenure}</td>
       <td>
         <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-start;">
@@ -577,9 +577,9 @@ function renderTenants() {
       </td>
       <td>
         <div class="actions-cell">
-          <button class="btn btn-secondary btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="openProfile('${t.id}')">${t('room.view')}</button>
-          <button class="btn btn-secondary btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="editTenant('${t.id}')">${t('misc.edit')}</button>
-          <button class="btn btn-danger btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="confirmRemoveTenant('${t.id}')">${t('misc.remove')}</button>
+          <button class="btn btn-secondary btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="openProfile('${tenant.id}')">${t('room.view')}</button>
+          <button class="btn btn-secondary btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="editTenant('${tenant.id}')">${t('misc.edit')}</button>
+          <button class="btn btn-danger btn-sm" style="padding:6px 10px; font-size:0.75rem;" onclick="confirmRemoveTenant('${tenant.id}')">${t('misc.remove')}</button>
         </div>
       </td>
     </tr>`;
