@@ -1,8 +1,8 @@
-const CACHE_NAME = 'rentease-v1';
+const CACHE_NAME = 'rentease-v2';
 const ASSETS = [
   '/',
   '/index.html',
-  '/style.css',
+  '/style.css?v=2',
   '/app.js',
   '/icon.svg',
   '/manifest.json'
